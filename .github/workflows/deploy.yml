@@ -23,10 +23,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.14"
       - name: Install
-        run: bun install
-      - name: Deploy
-        run: bun alchemy deploy --stage ${{ env.STAGE }}
+        run: bun install --frozen-lockfile --ignore-scripts
+      - name: Deploy (when Cloudflare secrets are configured)
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: bun run deploy -- --stage ${{ env.STAGE }}
         env:
           ALCHEMY_PASSWORD: ${{ secrets.ALCHEMY_PASSWORD }}
           ALCHEMY_STATE_TOKEN: ${{ secrets.ALCHEMY_STATE_TOKEN }}

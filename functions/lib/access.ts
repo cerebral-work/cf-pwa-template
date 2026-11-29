@@ -1,5 +1,5 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
-import { extractCfAccessToken, parseEmail, type UserEmail } from "../../src/domain/identity";
+import { type UserEmail, extractCfAccessToken, parseEmail } from "../../src/domain/identity";
 
 /**
  * Cloudflare Access JWT verification — defense-in-depth adapter over Wave-0 `src/domain/identity`.

@@ -1,16 +1,16 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
-  decodeMeResponse,
-  encodeMeResponse,
-  extractCfAccessToken,
   INITIAL_SESSION_STATE,
-  parseCfAccessJwt,
-  parseEmail,
-  reduceSession,
   type SessionEvent,
   type SessionState,
   type UserEmail,
+  decodeMeResponse,
+  encodeMeResponse,
+  extractCfAccessToken,
+  parseCfAccessJwt,
+  parseEmail,
+  reduceSession,
 } from "../src/domain/identity";
 
 const validLocalPartArb = fc.stringMatching(/^[a-z0-9._+-]{1,32}$/);
