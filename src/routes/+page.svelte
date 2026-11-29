@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Replace this with your app's landing page
+// Replace this with your app's landing page
 </script>
 
 <div class="hero">

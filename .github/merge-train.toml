@@ -1,0 +1,5 @@
+# Glaeda (merge-dag-iggy) merge-train configuration
+[train]
+enabled = true
+require_feature_proof = true
+required_checks = ["secrets", "quality"]

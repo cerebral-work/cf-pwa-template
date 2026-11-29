@@ -1,0 +1,8 @@
+# cf-pwa-template
+
+> Estate Cloudflare PWA & Edge Application Template — SvelteKit 5 + Bun + TypeScript + Alchemy IaC, governed by the Estate TypeScript & Web Quality Control Standard.
+
+## Architecture & Tiers
+- [Wave-0 Domain (`src/domain/identity.ts`)](/src/domain/identity.ts): Pure zero-I/O branded types, wire codecs, and deterministic session state machine.
+- [Edge Access Middleware (`functions/_middleware.ts`)](/functions/_middleware.ts): Cloudflare Access JWT verification and `/api/*` request gating.
+- [API Endpoint (`functions/api/me.ts`)](/functions/api/me.ts): Typed identity endpoint returning `MeWireResponse`.

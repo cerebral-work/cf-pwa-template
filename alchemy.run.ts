@@ -64,12 +64,15 @@ export const website = await Website("website", {
 console.log(`Deployed to: ${website.url}`);
 
 // PR preview comment (requires GitHub secrets in CI)
-if (process.env.PULL_REQUEST) {
+const prNumber = process.env["PULL_REQUEST"];
+const repoOwner = process.env["GITHUB_REPOSITORY_OWNER"];
+const repoName = process.env["GITHUB_REPOSITORY"]?.split("/")[1];
+if (prNumber && repoOwner && repoName) {
   await GitHubComment("preview-comment", {
-    owner: process.env.GITHUB_REPOSITORY_OWNER!,
-    repository: process.env.GITHUB_REPOSITORY!.split("/")[1],
-    issueNumber: Number(process.env.PULL_REQUEST),
-    body: `## Preview Deployed\n\n**URL:** ${website.url}\n\nBuilt from commit ${process.env.GITHUB_SHA?.slice(0, 7)}`,
+    owner: repoOwner,
+    repository: repoName,
+    issueNumber: Number(prNumber),
+    body: `## Preview Deployed\n\n**URL:** ${website.url}\n\nBuilt from commit ${process.env["GITHUB_SHA"]?.slice(0, 7)}`,
   });
 }
 

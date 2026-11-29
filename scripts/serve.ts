@@ -2,7 +2,7 @@
 import { serve } from "bun";
 
 const PORT = Number(process.argv[2] ?? 8080);
-const ROOT = import.meta.dir + "/../build";
+const ROOT = `${import.meta.dir}/../build`;
 
 const MIME: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -23,10 +23,10 @@ serve({
     let path = decodeURIComponent(url.pathname);
     if (path === "/") path = "/index.html";
 
-    const file = Bun.file(ROOT + path);
+    const file = Bun.file(`${ROOT}${path}`);
     if (!(await file.exists())) {
       // SPA fallback
-      const fallback = Bun.file(ROOT + "/index.html");
+      const fallback = Bun.file(`${ROOT}/index.html`);
       if (await fallback.exists()) {
         return new Response(fallback, {
           headers: { "Content-Type": "text/html; charset=utf-8" },

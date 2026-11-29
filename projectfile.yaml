@@ -1,0 +1,28 @@
+$schema: https://projectfile.org/schema/v1.json
+kind: SoftwareSourceCode
+identity:
+  name: cf-pwa-template
+  organization: cerebral-work
+  programmingLanguage: TypeScript
+org:
+  projectfile:
+    ci:
+      nodes:
+        - id: fmt-lint
+          run: bun x biome check .
+        - id: typecheck
+          run: bun run check
+        - id: knip
+          run: bun x knip --no-progress
+        - id: zero-io
+          run: bun run scripts/ts-quality-gate.ts --break-check
+        - id: test
+          run: bun x vitest run --pool=threads --poolOptions.threads.maxThreads=2
+  spiderlint:
+    concurrency: 2
+    rules:
+      - spiderlint:web-comprehensive
+      - spiderlint:agents
+      - spiderlint:insights
+      - spiderlint:suggestions
+      - spiderlint:security-headers
