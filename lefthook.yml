@@ -1,4 +1,4 @@
-# Conventional Commits + gitleaks (federated standard).
+# Conventional Commits + gitleaks + TypeScript/Web quality gates.
 # Skip: LEFTHOOK=0.
 commit-msg:
   commands:
@@ -12,3 +12,9 @@ pre-commit:
   commands:
     gitleaks:
       run: gitleaks protect --staged --redact --no-banner || echo "gitleaks not installed — CI will enforce"
+
+pre-push:
+  parallel: false
+  commands:
+    ts-quality:
+      run: make check

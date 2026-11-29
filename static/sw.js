@@ -18,9 +18,10 @@ self.addEventListener("install", () => {
 
 self.addEventListener("activate", (e) => {
   e.waitUntil(
-    caches.keys()
+    caches
+      .keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
+      .then(() => self.clients.claim()),
   );
 });
 
@@ -47,6 +48,6 @@ self.addEventListener("fetch", (e) => {
         }
         return resp;
       });
-    })
+    }),
   );
 });

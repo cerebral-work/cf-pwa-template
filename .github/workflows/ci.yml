@@ -30,3 +30,25 @@ jobs:
           echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum -c -
           tar -xzf gitleaks.tar.gz gitleaks
           ./gitleaks git . --redact --no-banner --verbose
+
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.14"
+      - name: Install dependencies (frozen lockfile, ignore lifecycle scripts)
+        run: bun install --frozen-lockfile --ignore-scripts
+      - name: Biome format & lint floor
+        run: bun x biome check .
+      - name: TypeScript & SvelteKit strict typecheck
+        run: bun run check
+      - name: Knip dead-code & dependency hygiene
+        run: bun x knip --no-progress
+      - name: Wave-0 zero-I/O, boundary parsing, DS tokens & break-check
+        run: bun run scripts/ts-quality-gate.ts --break-check
+      - name: Vitest + fast-check property & DST suite
+        run: bun x vitest run --pool=threads --poolOptions.threads.maxThreads=2
+      - name: Production build verification
+        run: bun run build

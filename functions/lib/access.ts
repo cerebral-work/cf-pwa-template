@@ -1,13 +1,8 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
+import { type UserEmail, extractCfAccessToken, parseEmail } from "../../src/domain/identity";
 
 /**
- * Cloudflare Access JWT verification — defense-in-depth.
- *
- * Access gates at the edge (self-hosted app). This verifies the JWT
- * per-request in Functions/SSR as a second layer.
- *
- * Usage in +page.server.ts (SSR) or functions/_middleware.ts (Pages):
- *   const email = await verifiedEmail(request, platform.env);
+ * Cloudflare Access JWT verification — defense-in-depth adapter over Wave-0 `src/domain/identity`.
  */
 
 export interface Env {
@@ -19,61 +14,47 @@ export interface Env {
 }
 
 export interface AccessData extends Record<string, unknown> {
-  email: string;
+  email: UserEmail;
 }
 
 const jwksCache = new Map<string, ReturnType<typeof createRemoteJWKSet>>();
 
 function jwksFor(teamDomain: string) {
-  let cached = jwksCache.get(teamDomain);
-  if (!cached) {
-    cached = createRemoteJWKSet(
-      new URL(`https://${teamDomain}/cdn-cgi/access/certs`)
-    );
-    jwksCache.set(teamDomain, cached);
+  const existing = jwksCache.get(teamDomain);
+  if (existing) {
+    return existing;
   }
-  return cached;
+  const created = createRemoteJWKSet(new URL(`https://${teamDomain}/cdn-cgi/access/certs`));
+  jwksCache.set(teamDomain, created);
+  return created;
 }
 
-function extractToken(request: Request): string | null {
-  const header = request.headers.get("Cf-Access-Jwt-Assertion");
-  if (header) return header;
-  const cookie = request.headers
-    .get("Cookie")
-    ?.match(/CF_Authorization=([^;]+)/)?.[1];
-  return cookie ?? null;
-}
-
-export async function verifiedEmail(
-  request: Request,
-  env: Env
-): Promise<string | null> {
-  // DEV bypass — localhost only
-  if (
-    env.DEV_EMAIL &&
-    (request.headers.get("Host")?.includes("localhost") ||
-      request.headers.get("Host")?.includes("127.0.0.1"))
-  ) {
-    return env.DEV_EMAIL.toLowerCase();
+export async function verifiedEmail(request: Request, env: Env): Promise<UserEmail | null> {
+  const host = request.headers.get("Host") ?? "";
+  if (env.DEV_EMAIL && (host.includes("localhost") || host.includes("127.0.0.1"))) {
+    const devParsed = parseEmail(env.DEV_EMAIL);
+    return devParsed.ok ? devParsed.value : null;
   }
 
-  if (!env.ACCESS_AUD) {
-    console.error("ACCESS_AUD not set — refusing to verify");
+  if (!env.ACCESS_AUD || !env.ACCESS_TEAM_DOMAIN) {
     return null;
   }
 
-  const token = extractToken(request);
-  if (!token) return null;
+  const tokenResult = extractCfAccessToken(
+    request.headers.get("Cf-Access-Jwt-Assertion"),
+    request.headers.get("Cookie"),
+  );
+  if (!tokenResult.ok) {
+    return null;
+  }
 
   try {
-    const { payload } = await jwtVerify(token, jwksFor(env.ACCESS_TEAM_DOMAIN), {
+    const { payload } = await jwtVerify(tokenResult.value, jwksFor(env.ACCESS_TEAM_DOMAIN), {
       issuer: `https://${env.ACCESS_TEAM_DOMAIN}`,
       audience: env.ACCESS_AUD,
     });
-    if (typeof payload.email === "string") {
-      return payload.email.trim().toLowerCase();
-    }
-    return null;
+    const parsedEmail = parseEmail(payload["email"]);
+    return parsedEmail.ok ? parsedEmail.value : null;
   } catch {
     return null;
   }
