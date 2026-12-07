@@ -1,0 +1,56 @@
+# Workstation & CI Validation DAG for dagrun v0.15.0+ (ADR-0007)
+# Resource-boxed around the scripts actually defined in package.json:
+# `prepare` (svelte-kit sync), `check` (svelte-check typecheck), and `build` (vite build).
+# Downstream repos that add `fmt`, `lint`, or `test` scripts to package.json can attach them here.
+
+version: 2
+
+defaults:
+  timeout: 600
+  env:
+    JOBS: "2"
+    NODE_OPTIONS: "--max-old-space-size=2048"
+
+resource_caps:
+  svelte-kit-build: 1
+
+steps:
+  - job: prepare
+    group: ts
+    desc: "Sync SvelteKit generated types and manifest"
+    cmd: "bun run prepare"
+    cmdtype: unknown
+    hint:
+      est_duration_s: 2.0
+      rss_baseline_bytes: 268435456
+      hard_mem_max_bytes: 1073741824
+      resources:
+        svelte-kit-build: 1
+
+  - job: check
+    group: ts
+    desc: "Run SvelteKit and TypeScript typecheck via svelte-check"
+    cmd: "bun run check"
+    cmdtype: unknown
+    deps:
+      - ts.prepare
+    hint:
+      est_duration_s: 8.0
+      rss_baseline_bytes: 536870912
+      hard_mem_max_bytes: 2147483648
+      resources:
+        svelte-kit-build: 1
+
+  - job: build
+    group: ts
+    desc: "Build production static PWA bundle via Vite"
+    cmd: "bun run build"
+    cmdtype: unknown
+    deps:
+      - ts.check
+    hint:
+      est_duration_s: 12.0
+      rss_baseline_bytes: 536870912
+      hard_mem_max_bytes: 2147483648
+      resources:
+        svelte-kit-build: 1

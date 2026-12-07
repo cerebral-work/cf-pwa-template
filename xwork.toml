@@ -1,0 +1,44 @@
+# Root workspace module manifest (ADR-0007: Tooling Monorepo Modularization)
+# Parsed and verified by `xwork verify-manifest --break-check`.
+
+version = 1
+adr = "ADR-0007"
+workspace_root = "."
+
+[throttling]
+# Shared workstations (`ceres`) cap local builds at 2 jobs.
+local_jobs = 2
+# Dedicated remote CI / build runners scale to 24 jobs.
+remote_jobs = 24
+
+[cache]
+# Tiered compilation cache preference order (highest priority first).
+tiers = ["kache", "sccache", "xwork_cache"]
+
+[adapters]
+# Enabled language/artifact adapters for this repository.
+enabled = ["ts"]
+
+[perf]
+# Anti-Flake Perf Law: PR-blocking performance gates must be deterministic.
+# Wall-clock latency/duration gates are strictly forbidden as PR blockers.
+allowed_gates = ["callgrind_ir", "alloc_count", "binary_bloat"]
+forbid_wall_clock_pr_blockers = true
+
+[[modules]]
+name = "app"
+path = "src"
+adapter = "ts"
+status = "active"
+zero_io = false
+perf_gates = ["binary_bloat"]
+description = "SvelteKit 5 static PWA frontend application"
+
+[[modules]]
+name = "functions"
+path = "functions"
+adapter = "ts"
+status = "active"
+zero_io = false
+perf_gates = ["binary_bloat"]
+description = "Cloudflare Pages Functions API routes and Access JWT middleware"
