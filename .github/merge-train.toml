@@ -1,5 +1,6 @@
-# Glaeda (merge-dag-iggy) merge-train configuration
-[train]
+# SPEC-0065 Glaeda merge-dag configuration for cerebral-work/cf-pwa-template.
 enabled = true
-require_feature_proof = true
-required_checks = ["secrets", "quality"]
+mode = "glaeda"
+max_batch = 4
+auto_queue = ["pin/*"]
+land_release_please = false
