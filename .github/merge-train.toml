@@ -1,6 +1,0 @@
-# SPEC-0065 Glaeda merge-dag configuration for cerebral-work/cf-pwa-template.
-enabled = true
-mode = "glaeda"
-max_batch = 4
-auto_queue = ["pin/*"]
-land_release_please = false
